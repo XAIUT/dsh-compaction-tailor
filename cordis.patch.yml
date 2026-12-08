@@ -1,0 +1,7 @@
+# Mount this plugin into a composition that already provides an LLM, session
+# storage and token measurement (same requirement as dsh-compaction-basic).
+# Left outside any preset: it is opt-in per profile.
+# Verified against dsh 0.2.2-rc.1 / node >= 22.
+- insert:
+    - id: compaction-tailor
+      name: 'dsh-compaction-tailor'
