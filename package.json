@@ -1,7 +1,7 @@
 {
   "name": "dsh-compaction-tailor",
-  "version": "0.1.0",
-  "description": "Compaction tweaks for DSH: compact at safe points, two pressure gears, and re-inject a ledger of unfinished work after compaction.",
+  "version": "0.2.0",
+  "description": "Compaction tweaks for DSH: compact at safe points, two pressure gears, re-inject a ledger of unfinished work, and optionally rewrite the official summary into Chinese.",
   "type": "module",
   "main": "./index.js",
   "exports": {

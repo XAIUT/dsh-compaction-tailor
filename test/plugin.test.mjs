@@ -151,7 +151,7 @@ test('压缩后清单落盘：含未完成项与改动文件', async () => {
 test('系统提示里加了摘要指导段，且不重复堆积', async () => {
   const ctx = fakeCtx(makeServices({ percentUsed: 10 }))
   apply(ctx, { ledgerFile: join(mkdtempSync(join(tmpdir(), 'ct-')), 'ledger.json') })
-  const assembly = { sections: [{ name: 'persona', text: '我是测试' }], contexts: [] }
+  const assembly = { sections: [{ name: 'persona', text: '我是助手' }], contexts: [] }
   const one = await ctx.fire('system-prompt/assemble', [assembly, {}], () => assembly)
   assert.equal(one.sections.length, 2)
   const two = await ctx.fire('system-prompt/assemble', [one, {}], () => one)

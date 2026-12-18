@@ -35,33 +35,32 @@ test('buildLedger 有版本号与时间，限量', () => {
 })
 
 test('rulesFromLog：只抓当天、只认 rule/decision/fix、去重、限量', () => {
-  // 编造的样本：日期与内容都是假的，只为覆盖「当天/跨天/去重/限量/类型过滤」
   const log = [
-    '## [2000-01-01] rule | alpha rule',
+    '## [2026-12-06] rule | 触发词：五类问法先跑命令',
     '',
-    '- filler line',
-    '## [2000-01-01] fix | beta fix',
-    '## [2000-01-01] mistake | gamma mistake',
-    '## [2000-01-01] note | delta note',
-    '## [1999-12-31] rule | epsilon yesterday',
-    '## [2000-01-01] rule | alpha rule',
-    '## [2000-01-01] decision | zeta decision',
+    '- 细节',
+    '## [2026-12-06] fix | 轮数回来：performanceUsage 改 detailed',
+    '## [2026-12-06] mistake | 没查就下结论',
+    '## [2026-12-06] note | 这条不算判据',
+    '## [2026-12-05] rule | 昨天的，不该抓',
+    '## [2026-12-06] rule | 触发词：五类问法先跑命令',
+    '## [2026-12-06] decision | 容量先不扩',
   ].join('\n')
 
-  const got = rulesFromLog(log, '2000-01-01', 4)
+  const got = rulesFromLog(log, '2026-12-06', 4)
   // 当天 rule/fix/decision 共三条（重复的 rule 只留一条；mistake/note/昨天的不抓）
   assert.equal(got.length, 3)
-  assert.equal(got.some(x => x.includes('alpha')), true)
-  assert.equal(got.some(x => x.includes('beta')), true)
-  assert.equal(got.some(x => x.includes('zeta')), true)
-  assert.equal(got.some(x => x.includes('gamma')), false)
-  assert.equal(got.some(x => x.includes('delta')), false)
-  assert.equal(got.some(x => x.includes('epsilon')), false)
+  assert.equal(got.some(x => x.includes('触发词')), true)
+  assert.equal(got.some(x => x.includes('轮数回来')), true)
+  assert.equal(got.some(x => x.includes('容量先不扩')), true)
+  assert.equal(got.some(x => x.includes('没查就下结论')), false)
+  assert.equal(got.some(x => x.includes('这条不算判据')), false)
+  assert.equal(got.some(x => x.includes('昨天的')), false)
 })
 
-test('ledgerHint：有判据时列出「今天新定的」', () => {
+test('ledgerHint：有判据时列出「今天定下的」', () => {
   const hint = ledgerHint({ pending: [], files: [], rules: ['A 规矩', 'B 规矩'], updatedAt: new Date().toISOString() })
-  assert.ok(hint.includes('今天新定的'))
+  assert.ok(hint.includes('今天定下的'))
   assert.ok(hint.includes('· A 规矩'))
   assert.ok(hint.includes('· B 规矩'))
 })
@@ -75,15 +74,15 @@ test('ledgerHint：空清单不占位', () => {
 test('ledgerHint：有内容时列出未完成与改动文件', () => {
   const text = ledgerHint({
     pending: ['写测试', '跑验证'],
-    files: ['C:\\work\\x\\index.js'],
-    updatedAt: '2000-01-01T00:00:00.000Z',
+    files: ['C:\\data\\tester\\x\\index.js'],
+    updatedAt: '2026-12-05T09:30:00.000Z',
   })
   assert.ok(text.includes('没干完的'))
   assert.ok(text.includes('写测试'))
   assert.ok(text.includes('跑验证'))
   assert.ok(text.includes('x/index.js'), '应只留末两段路径')
   // 「记于」按本地时区显示，断言不能写死 UTC 小时
-  const d = new Date('2000-01-01T00:00:00.000Z')
+  const d = new Date('2026-12-05T09:30:00.000Z')
   const pad = (n) => String(n).padStart(2, '0')
   const want = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
     + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())
@@ -99,7 +98,7 @@ test('ledgerHint 限量：不会把整份清单塞进提示', () => {
 })
 
 test('shortPath 留末两段', () => {
-  assert.equal(shortPath('C:\\work\\a\\b.md'), 'a/b.md')
+  assert.equal(shortPath('C:\\data\\Documents\\a\\b.md'), 'a/b.md')
   assert.equal(shortPath('/tmp/x.js'), 'tmp/x.js')
   assert.equal(shortPath(''), '')
 })
